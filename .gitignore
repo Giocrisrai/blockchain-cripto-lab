@@ -3,17 +3,27 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.so
+.venv/
 venv/
 env/
 .env
 
-# Archivos de llave (NUNCA subir llaves secretas)
+# Herramientas
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Llaves y secretos (NUNCA subir llaves privadas ni secretas)
 secret.key
 *.key
+*.pem
 
-# Archivos cifrados generados
+# Archivos generados por el encriptador
 *.enc
 *.dec.txt
+
+# Soluciones de referencia del docente (NO publicar; ver docs/NOTA_DOCENTE.md)
+soluciones/
 
 # IDE
 .vscode/
@@ -21,9 +31,6 @@ secret.key
 *.swp
 *.swo
 
-# OS
+# Sistema operativo
 .DS_Store
 Thumbs.db
-
-# Pytest
-.pytest_cache/

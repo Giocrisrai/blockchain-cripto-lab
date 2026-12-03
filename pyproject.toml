@@ -1,0 +1,43 @@
+[project]
+name = "blockchain-cripto-lab"
+version = "0.2.0"
+description = "Laboratorio de criptografía y blockchain para BCY0010 Fundamentos de Blockchain (Duoc UC)"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Giocrisrai Godoy Bonillo" }]
+license = "MIT"
+license-files = ["LICENSE", "LICENSE-CODE"]
+dependencies = [
+    "pycryptodome>=3.20",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.8",
+    "nbmake>=1.5",
+    "ipykernel>=6",
+]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+extend-exclude = ["soluciones"]
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "W", "I"]
+
+[tool.ruff.lint.per-file-ignores]
+# Plantillas con TODO: los marcadores "= None  # Reemplaza esto" y las
+# importaciones que se usarán al completar los TODO no deben marcar error.
+"encriptador.py" = ["F401", "F841"]
+"verificador_hash.py" = ["F401", "F841"]
+"laboratorios/**/ejercicio.py" = ["F401", "F841"]
