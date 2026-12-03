@@ -32,7 +32,9 @@ def pk(cuentas, nombre):
 
 def test_transferencia_simple(cuentas):
     saldos = {pk(cuentas, "ana"): 10}
-    nuevos, rechazadas = llamar(ej.aplicar_transacciones, saldos, [tx(cuentas, "ana", "bruno", 4, 0)])
+    nuevos, rechazadas = llamar(
+        ej.aplicar_transacciones, saldos, [tx(cuentas, "ana", "bruno", 4, 0)]
+    )
     assert rechazadas == []
     assert nuevos[pk(cuentas, "ana")] == 6
     assert nuevos[pk(cuentas, "bruno")] == 4

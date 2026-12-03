@@ -57,6 +57,7 @@ ALGORITMOS = {
 # FUNCIONES
 # ──────────────────────────────────────────────────────────────
 
+
 def cifrar_con_algoritmo(plaintext_bytes, nombre_algoritmo, repeticiones=REPETICIONES):
     """
     Cifra un texto usando el algoritmo especificado.
@@ -78,7 +79,9 @@ def cifrar_con_algoritmo(plaintext_bytes, nombre_algoritmo, repeticiones=REPETIC
     key = get_random_bytes(config["key_size"])
 
     # Calentamiento: la primera llamada carga código nativo y distorsiona la medición.
-    config["cipher_class"].new(key, config["mode"]).encrypt(pad(plaintext_bytes, config["block_size"]))
+    config["cipher_class"].new(key, config["mode"]).encrypt(
+        pad(plaintext_bytes, config["block_size"])
+    )
 
     # Medir tiempo de cifrado (promedio de varias repeticiones).
     # Cada repetición crea un cifrador nuevo, con un IV aleatorio nuevo.
@@ -206,6 +209,7 @@ def mostrar_observaciones():
 # ──────────────────────────────────────────────────────────────
 # PROGRAMA PRINCIPAL
 # ──────────────────────────────────────────────────────────────
+
 
 def main():
     if len(sys.argv) < 2:

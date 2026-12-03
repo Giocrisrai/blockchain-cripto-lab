@@ -54,7 +54,10 @@ def test_direccion_generada_es_valida():
     [
         DIRECCION_RFC[:10] + "0" + DIRECCION_RFC[11:],  # error de tipeo en el cuerpo
         DIRECCION_RFC[:-1] + "0",  # error de tipeo en el código de control
-        DIRECCION_RFC[:20] + DIRECCION_RFC[21] + DIRECCION_RFC[20] + DIRECCION_RFC[22:],  # transposición
+        DIRECCION_RFC[:20]
+        + DIRECCION_RFC[21]
+        + DIRECCION_RFC[20]
+        + DIRECCION_RFC[22:],  # transposición
         "btc" + DIRECCION_RFC[3:],  # prefijo incorrecto
         DIRECCION_RFC[:-2],  # muy corta
         DIRECCION_RFC + "00",  # muy larga

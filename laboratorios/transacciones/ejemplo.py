@@ -35,13 +35,20 @@ class Transaccion:
     def mensaje(self) -> bytes:
         """Lo que se firma: todos los campos excepto la firma, en JSON canónico."""
         return json.dumps(
-            {"emisor": self.emisor, "receptor": self.receptor, "monto": self.monto, "nonce": self.nonce},
+            {
+                "emisor": self.emisor,
+                "receptor": self.receptor,
+                "monto": self.monto,
+                "nonce": self.nonce,
+            },
             sort_keys=True,
             separators=(",", ":"),
         ).encode("utf-8")
 
 
-def crear_transaccion(llave_privada, emisor: str, receptor: str, monto: int, nonce: int) -> Transaccion:
+def crear_transaccion(
+    llave_privada, emisor: str, receptor: str, monto: int, nonce: int
+) -> Transaccion:
     """Crea y firma una transacción. `emisor` debe ser la llave pública de `llave_privada`."""
     tx = Transaccion(emisor, receptor, monto, nonce)
     return replace(tx, firma=firmar(llave_privada, tx.mensaje()).hex())
@@ -68,7 +75,9 @@ def demo():
     print(f"  ¿Firma válida? {firma_valida(tx)}")
 
     alterada = replace(tx, monto=500)
-    print(f"\n  Mallory cambia el monto a 500 sin volver a firmar → ¿válida? {firma_valida(alterada)}")
+    print(
+        f"\n  Mallory cambia el monto a 500 sin volver a firmar → ¿válida? {firma_valida(alterada)}"
+    )
 
     desviada = replace(tx, receptor="ab" * 32)
     print(f"  Mallory cambia el receptor                       → ¿válida? {firma_valida(desviada)}")
