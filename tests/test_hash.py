@@ -1,100 +1,55 @@
 """
-test_hash.py — Tests para verificador_hash.py
+test_hash.py — Pruebas de verificador_hash.py (Actividad 1.1)
+=============================================================
+Ejecutar:  uv run pytest tests/test_hash.py
+
+PASSED = correcto · SKIPPED "pendiente" = faltan TODO · FAILED = incorrecto.
 """
 
-import sys
-import os
 import hashlib
 
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from ayudantes import cargar, llamar
 
-try:
-    from verificador_hash import calcular_hash
-    FUNCIONES_DISPONIBLES = True
-except ImportError:
-    FUNCIONES_DISPONIBLES = False
+vh = cargar("verificador_hash")
 
-
-def test_hash_consistente():
-    """El mismo archivo debe producir siempre el mismo hash."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP: No se pudo importar verificador_hash.py")
-        return
-
-    with open("/tmp/test_h.txt", "w") as f:
-        f.write("Contenido de prueba")
-
-    h1 = calcular_hash("/tmp/test_h.txt")
-    h2 = calcular_hash("/tmp/test_h.txt")
-
-    if h1 is None:
-        print("❌ FAIL: calcular_hash() retornó None — completa los TODO")
-        return
-
-    assert h1 == h2, "El hash debe ser consistente"
-    assert len(h1) == 64, f"SHA-256 debe tener 64 caracteres hex, tiene {len(h1)}"
-    print("✅ PASS: Hash consistente y longitud correcta (64 chars)")
-    os.remove("/tmp/test_h.txt")
+# Vectores de prueba conocidos (FIPS 180-4, ejemplos de NIST)
+SHA256_ABC = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+SHA256_VACIO = "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
 
 
-def test_hash_diferente_contenido():
-    """Archivos diferentes deben producir hashes diferentes."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP")
-        return
-
-    with open("/tmp/test_h1.txt", "w") as f:
-        f.write("Archivo A")
-    with open("/tmp/test_h2.txt", "w") as f:
-        f.write("Archivo B")
-
-    h1 = calcular_hash("/tmp/test_h1.txt")
-    h2 = calcular_hash("/tmp/test_h2.txt")
-
-    if h1 is None:
-        print("❌ FAIL: calcular_hash() retornó None")
-        return
-
-    assert h1 != h2, "Contenidos diferentes deben dar hashes diferentes"
-    print("✅ PASS: Contenidos diferentes producen hashes diferentes")
-    os.remove("/tmp/test_h1.txt")
-    os.remove("/tmp/test_h2.txt")
+def test_vector_conocido_abc(tmp_path):
+    archivo = tmp_path / "abc.txt"
+    archivo.write_bytes(b"abc")
+    assert llamar(vh.calcular_hash, str(archivo)) == SHA256_ABC
 
 
-def test_hash_mismo_contenido():
-    """Archivos con el mismo contenido deben tener el mismo hash."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP")
-        return
-
-    contenido = "Contenido idéntico para verificar"
-    with open("/tmp/test_h3.txt", "w") as f:
-        f.write(contenido)
-    with open("/tmp/test_h4.txt", "w") as f:
-        f.write(contenido)
-
-    h1 = calcular_hash("/tmp/test_h3.txt")
-    h2 = calcular_hash("/tmp/test_h4.txt")
-
-    if h1 is None:
-        print("❌ FAIL: calcular_hash() retornó None")
-        return
-
-    assert h1 == h2, "Mismo contenido debe producir mismo hash"
-    print("✅ PASS: Mismo contenido produce mismo hash (integridad)")
-    os.remove("/tmp/test_h3.txt")
-    os.remove("/tmp/test_h4.txt")
+def test_archivo_vacio(tmp_path):
+    archivo = tmp_path / "vacio.txt"
+    archivo.write_bytes(b"")
+    assert llamar(vh.calcular_hash, str(archivo)) == SHA256_VACIO
 
 
-if __name__ == "__main__":
-    print("\n" + "=" * 60)
-    print("  Tests del Verificador Hash — BCY0010")
-    print("=" * 60 + "\n")
+def test_formato_hex_de_64_caracteres(tmp_path):
+    archivo = tmp_path / "a.txt"
+    archivo.write_text("Contenido de prueba", encoding="utf-8")
+    h = llamar(vh.calcular_hash, str(archivo))
+    assert isinstance(h, str), "Retorna el hexdigest() (str), no el digest() (bytes)"
+    assert len(h) == 64 and all(c in "0123456789abcdef" for c in h)
 
-    test_hash_consistente()
-    print()
-    test_hash_diferente_contenido()
-    print()
-    test_hash_mismo_contenido()
 
-    print("\n" + "=" * 60 + "\n")
+def test_archivo_grande_y_binario(tmp_path):
+    """Más de 4096 bytes: verifica que se lean TODOS los bloques, en binario."""
+    datos = bytes(range(256)) * 50  # 12 800 bytes, incluye bytes no UTF-8
+    archivo = tmp_path / "grande.bin"
+    archivo.write_bytes(datos)
+    assert llamar(vh.calcular_hash, str(archivo)) == hashlib.sha256(datos).hexdigest()
+
+
+def test_mismo_contenido_mismo_hash_y_distinto_contenido_distinto_hash(tmp_path):
+    a, b, c = tmp_path / "a.txt", tmp_path / "b.txt", tmp_path / "c.txt"
+    a.write_text("Contenido idéntico", encoding="utf-8")
+    b.write_text("Contenido idéntico", encoding="utf-8")
+    c.write_text("Contenido idéntico.", encoding="utf-8")
+    ha, hb, hc = (llamar(vh.calcular_hash, str(x)) for x in (a, b, c))
+    assert vh.comparar_hashes(ha, hb)
+    assert not vh.comparar_hashes(ha, hc)

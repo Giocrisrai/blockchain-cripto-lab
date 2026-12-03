@@ -1,187 +1,160 @@
 """
-test_encriptador.py — Tests para verificar tu implementación
-=============================================================
-Ejecutar: python -m pytest tests/ -v
-          o bien: python tests/test_encriptador.py
+test_encriptador.py — Pruebas de encriptador.py (Actividad 1.1)
+================================================================
+Ejecutar:  uv run pytest tests/test_encriptador.py
+     o:    python -m pytest tests/test_encriptador.py
+
+Lectura de resultados:
+    PASSED   → la función hace lo que se pide.
+    SKIPPED  → "pendiente: ..." la función todavía tiene TODO sin completar.
+    FAILED   → la función está implementada, pero hace algo incorrecto.
+
+Las pruebas trabajan en un directorio temporal (tmp_path): no tocan tu
+secret.key ni tus archivos .enc.
 """
 
+import subprocess
 import sys
-import os
 
-# Agregar directorio padre al path
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-
+import pytest
+from ayudantes import cargar, llamar, pendiente
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
-from Crypto.Util.Padding import pad
+from Crypto.Util.Padding import pad, unpad
 
-# Intentar importar funciones del encriptador
-try:
-    from encriptador import generar_llave, cifrar_archivo, descifrar
-    FUNCIONES_DISPONIBLES = True
-except ImportError:
-    FUNCIONES_DISPONIBLES = False
+enc = cargar("encriptador")
+
+MENSAJE = "Mensaje de prueba para AES-256: ñandú, canción, 100 €."
 
 
-def test_generar_llave():
-    """Test: generar_llave() debe retornar 32 bytes."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP: No se pudo importar encriptador.py")
-        return
-
-    # Limpiar archivo de llave si existe
-    if os.path.exists("secret.key"):
-        os.remove("secret.key")
-
-    key = generar_llave()
-
-    if key is None:
-        print("❌ FAIL: generar_llave() retornó None")
-        print("   → Completa los TODO en la función generar_llave()")
-        return
-
-    assert isinstance(key, bytes), f"La llave debe ser bytes, no {type(key)}"
-    assert len(key) == 32, f"La llave debe ser 32 bytes, tiene {len(key)}"
-    print("✅ PASS: generar_llave() genera 32 bytes correctamente")
-
-    # Verificar que la llave se guardó
-    assert os.path.exists("secret.key"), "No se guardó el archivo secret.key"
-    print("✅ PASS: La llave se guarda en archivo")
-
-    # Verificar que cargar devuelve la misma llave
-    key2 = generar_llave()
-    assert key == key2, "La llave cargada no coincide con la generada"
-    print("✅ PASS: La llave se carga correctamente del archivo")
-
-    # Limpiar
-    os.remove("secret.key")
+@pytest.fixture
+def en_tmp(tmp_path, monkeypatch):
+    """Ejecuta la prueba con tmp_path como directorio actual (ahí se crea secret.key)."""
+    monkeypatch.chdir(tmp_path)
+    return tmp_path
 
 
-def test_cifrar_descifrar():
-    """Test: cifrar y descifrar debe retornar el texto original."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP: No se pudo importar encriptador.py")
-        return
+@pytest.fixture
+def archivo_mensaje(tmp_path):
+    ruta = tmp_path / "mensaje.txt"
+    ruta.write_text(MENSAJE, encoding="utf-8")
+    return ruta
 
-    # Crear archivo de prueba
-    mensaje = "Este es un mensaje de prueba para AES-256!"
-    with open("/tmp/test_msg.txt", "w", encoding="utf-8") as f:
-        f.write(mensaje)
 
+# ── generar_llave ────────────────────────────────────────────
+
+
+def test_generar_llave_nueva_tiene_32_bytes_y_se_guarda(en_tmp):
+    key = llamar(enc.generar_llave)
+    assert isinstance(key, bytes), f"La llave debe ser bytes, no {type(key).__name__}"
+    assert len(key) == 32, f"AES-256 usa llaves de 32 bytes; la tuya tiene {len(key)}"
+    archivo = en_tmp / enc.ARCHIVO_LLAVE
+    assert archivo.exists(), "generar_llave() no guardó la llave en secret.key"
+    assert archivo.read_bytes() == key, "El contenido de secret.key no es la llave retornada"
+
+
+def test_generar_llave_carga_la_existente(en_tmp):
+    guardada = get_random_bytes(32)
+    (en_tmp / enc.ARCHIVO_LLAVE).write_bytes(guardada)
+    key = llamar(enc.generar_llave)
+    assert key == guardada, "Si secret.key existe, se debe cargar esa llave, no generar otra"
+
+
+def test_generar_llave_es_aleatoria(en_tmp):
+    k1 = llamar(enc.generar_llave)
+    (en_tmp / enc.ARCHIVO_LLAVE).unlink()
+    k2 = llamar(enc.generar_llave)
+    assert k1 != k2, "Dos llaves nuevas no deberían coincidir: ¿usas get_random_bytes()?"
+
+
+# ── cifrar_archivo ───────────────────────────────────────────
+
+
+def test_cifrar_produce_iv_y_texto_cifrado_validos(archivo_mensaje):
     key = get_random_bytes(32)
-
-    # Cifrar
-    try:
-        resultado = cifrar_archivo("/tmp/test_msg.txt", key)
-    except Exception as e:
-        print(f"❌ FAIL: cifrar_archivo() lanzo excepcion: {e}")
-        print("   → Completa los TODO en la funcion cifrar_archivo()")
-        os.remove("/tmp/test_msg.txt")
-        return
-
-    if resultado is None or resultado[1] is None:
-        print("❌ FAIL: cifrar_archivo() retornó None")
-        print("   → Completa los TODO en la función cifrar_archivo()")
-        return
-
-    iv, cyphertext = resultado
-    assert isinstance(iv, bytes) and len(iv) == 16, "IV debe ser 16 bytes"
-    assert isinstance(cyphertext, bytes) and len(cyphertext) > 0, "Cyphertext no puede estar vacío"
-    print("✅ PASS: cifrar_archivo() genera IV y cyphertext correctos")
-
-    # Descifrar
-    try:
-        texto = descifrar(iv, cyphertext, key)
-    except Exception as e:
-        print(f"❌ FAIL: descifrar() lanzo excepcion: {e}")
-        print("   → Completa los TODO en la funcion descifrar()")
-        os.remove("/tmp/test_msg.txt")
-        return
-
-    if texto is None:
-        print("❌ FAIL: descifrar() retorno None")
-        print("   → Completa los TODO en la funcion descifrar()")
-        os.remove("/tmp/test_msg.txt")
-        return
-
-    assert texto == mensaje, f"El descifrado no coincide:\n  Original:   '{mensaje}'\n  Descifrado: '{texto}'"
-    print("✅ PASS: descifrar() recupera el texto original")
-
-    # Limpiar
-    os.remove("/tmp/test_msg.txt")
+    iv, ciphertext = llamar(enc.cifrar_archivo, str(archivo_mensaje), key)
+    assert isinstance(iv, bytes) and len(iv) == 16, "El IV de AES-CBC debe tener 16 bytes"
+    assert isinstance(ciphertext, bytes) and len(ciphertext) > 0
+    assert len(ciphertext) % 16 == 0, "En CBC el texto cifrado es múltiplo de 16 (padding)"
+    assert MENSAJE.encode("utf-8") not in ciphertext, "¡El texto aparece sin cifrar!"
 
 
-def test_tamano_maximo():
-    """Test: archivos mayores a 1KB deben ser rechazados."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP: No se pudo importar encriptador.py")
-        return
-
-    # Crear archivo de 2KB
-    with open("/tmp/test_grande.txt", "w") as f:
-        f.write("A" * 2048)
-
+def test_cifrar_es_aes_cbc_estandar(archivo_mensaje):
+    """Lo cifrado debe poder descifrarse con AES-CBC + PKCS7 estándar."""
     key = get_random_bytes(32)
-
-    try:
-        resultado = cifrar_archivo("/tmp/test_grande.txt", key)
-        if resultado == (None, None) or resultado is None:
-            print("⚠️  SKIP: cifrar_archivo() no esta completo (completa los TODO)")
-        else:
-            print("❌ FAIL: Deberia rechazar archivos mayores a 1KB")
-    except ValueError:
-        print("✅ PASS: Rechaza correctamente archivos mayores a 1KB")
-    finally:
-        os.remove("/tmp/test_grande.txt")
+    iv, ciphertext = llamar(enc.cifrar_archivo, str(archivo_mensaje), key)
+    recuperado = unpad(AES.new(key, AES.MODE_CBC, iv=iv).decrypt(ciphertext), 16)
+    assert recuperado.decode("utf-8") == MENSAJE
 
 
-def test_iv_diferente_cada_vez():
-    """Test: cifrar el mismo texto debe producir IV diferente cada vez."""
-    if not FUNCIONES_DISPONIBLES:
-        print("⚠️  SKIP: No se pudo importar encriptador.py")
-        return
-
-    with open("/tmp/test_iv.txt", "w") as f:
-        f.write("Mismo texto para probar IV")
-
+def test_cifrar_usa_iv_distinto_cada_vez(archivo_mensaje):
     key = get_random_bytes(32)
-
-    try:
-        r1 = cifrar_archivo("/tmp/test_iv.txt", key)
-        r2 = cifrar_archivo("/tmp/test_iv.txt", key)
-    except Exception as e:
-        print(f"⚠️  SKIP: cifrar_archivo() lanzo excepcion: {e}")
-        os.remove("/tmp/test_iv.txt")
-        return
-
-    if r1 is None or r2 is None or r1[0] is None or r2[0] is None:
-        print("⚠️  SKIP: cifrar_archivo() retorna None (completa los TODO)")
-        os.remove("/tmp/test_iv.txt")
-        return
-
-    iv1, ct1 = r1
-    iv2, ct2 = r2
-
-    assert iv1 != iv2, "Los IVs deberían ser diferentes cada vez"
-    assert ct1 != ct2, "Los cyphertext deberían ser diferentes con IVs distintos"
-    print("✅ PASS: Cada cifrado genera un IV diferente (seguridad)")
-
-    os.remove("/tmp/test_iv.txt")
+    iv1, ct1 = llamar(enc.cifrar_archivo, str(archivo_mensaje), key)
+    iv2, ct2 = llamar(enc.cifrar_archivo, str(archivo_mensaje), key)
+    assert iv1 != iv2, "Cada cifrado debe usar un IV nuevo (no fijes el IV)"
+    assert ct1 != ct2, "Con IV distinto, el mismo texto debe dar un texto cifrado distinto"
 
 
-if __name__ == "__main__":
-    print("\n" + "=" * 60)
-    print("  Tests del Encriptador AES-256 — BCY0010")
-    print("=" * 60 + "\n")
+def test_cifrar_rechaza_archivos_de_mas_de_1kb(tmp_path):
+    grande = tmp_path / "grande.txt"
+    grande.write_text("A" * 1025, encoding="utf-8")
+    with pytest.raises(ValueError):
+        llamar(enc.cifrar_archivo, str(grande), get_random_bytes(32))
 
-    test_generar_llave()
-    print()
-    test_cifrar_descifrar()
-    print()
-    test_tamano_maximo()
-    print()
-    test_iv_diferente_cada_vez()
 
-    print("\n" + "=" * 60)
-    print("  Tests completados")
-    print("=" * 60 + "\n")
+def test_cifrar_acepta_exactamente_1kb(tmp_path):
+    justo = tmp_path / "justo.txt"
+    justo.write_text("B" * 1024, encoding="utf-8")
+    _, ciphertext = llamar(enc.cifrar_archivo, str(justo), get_random_bytes(32))
+    assert len(ciphertext) == 1040, "1024 bytes + un bloque completo de padding = 1040"
+
+
+# ── descifrar ────────────────────────────────────────────────
+
+
+def test_descifrar_texto_cifrado_estandar():
+    """descifrar() se prueba sola, con un texto cifrado hecho fuera de tu código."""
+    key = get_random_bytes(32)
+    cipher = AES.new(key, AES.MODE_CBC)
+    ciphertext = cipher.encrypt(pad(MENSAJE.encode("utf-8"), 16))
+    texto = llamar(enc.descifrar, cipher.iv, ciphertext, key)
+    assert texto == MENSAJE
+
+
+def test_cifrar_y_descifrar_ida_y_vuelta(archivo_mensaje):
+    key = get_random_bytes(32)
+    iv, ciphertext = llamar(enc.cifrar_archivo, str(archivo_mensaje), key)
+    assert llamar(enc.descifrar, iv, ciphertext, key) == MENSAJE
+
+
+# ── programa completo (línea de comandos) ────────────────────
+
+
+def _ejecutar(cwd, *args):
+    return subprocess.run(
+        [sys.executable, enc.__file__, *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+    )
+
+
+def test_linea_de_comandos_cifrar_y_descifrar(tmp_path, archivo_mensaje):
+    r = _ejecutar(tmp_path, "cifrar", "mensaje.txt")
+    _revisar_pendiente(r.stdout)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (tmp_path / "mensaje.txt.enc").exists()
+    assert (tmp_path / "secret.key").exists()
+
+    r = _ejecutar(tmp_path, "descifrar", "mensaje.txt.enc")
+    _revisar_pendiente(r.stdout)
+    assert r.returncode == 0, r.stdout + r.stderr
+    descifrado = tmp_path / "mensaje.txt.dec.txt"
+    assert descifrado.read_text(encoding="utf-8") == MENSAJE
+
+
+def _revisar_pendiente(salida):
+    for linea in salida.splitlines():
+        if "Pendiente:" in linea:
+            pendiente(linea.split("Pendiente:", 1)[1].strip() + " en encriptador.py")

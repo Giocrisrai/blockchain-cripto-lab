@@ -7,8 +7,13 @@ IL1.2
 
 Descripción:
     Calcula y compara hashes SHA-256 de dos archivos para verificar
-    que su contenido es idéntico. Este es el mismo principio que usa
-    blockchain para garantizar la integridad de cada bloque.
+    que su contenido es idéntico. Es el mismo principio que usa una
+    blockchain para detectar cualquier cambio en un bloque: cada bloque
+    guarda el hash del anterior.
+
+Cómo trabajar los TODO:
+    Completa los TODO de calcular_hash() y BORRA la línea
+    `raise NotImplementedError(...)` del final de la función.
 
 Uso:
     python verificador_hash.py <archivo_original> <archivo_descifrado>
@@ -21,17 +26,18 @@ Fecha: <FECHA>
 """
 
 import hashlib
-import sys
 import os
+import sys
 
 
 def calcular_hash(ruta_archivo):
     """
     Calcula el hash SHA-256 de un archivo.
 
-    SHA-256 produce un "fingerprint" (huella digital) de 64 caracteres
-    hexadecimales (256 bits). Cualquier cambio en el archivo, por mínimo
-    que sea, produce un hash completamente diferente.
+    SHA-256 (NIST FIPS 180-4) produce una huella digital de 256 bits,
+    que se escribe como 64 caracteres hexadecimales. Cualquier cambio en
+    el archivo, por mínimo que sea, produce un hash que no se parece en
+    nada al anterior (efecto avalancha).
 
     Args:
         ruta_archivo (str): Ruta al archivo.
@@ -45,21 +51,21 @@ def calcular_hash(ruta_archivo):
         3. Actualizar el hash con cada bloque.
         4. Retornar el hexdigest.
     """
-    # TODO: Crear el objeto SHA-256
+    # TODO 1: Crear el objeto SHA-256
     # Pista: sha256 = hashlib.sha256()
     sha256 = None  # Reemplaza esto
 
-    # TODO: Abrir el archivo en modo binario ("rb") y leer en bloques.
-    #       Para cada bloque, actualizar el hash con sha256.update(bloque).
+    # TODO 2: Abrir el archivo en modo binario ("rb") y leer en bloques.
+    #         Para cada bloque, actualizar el hash con sha256.update(bloque).
     #
     # Pista:
     #   with open(ruta_archivo, "rb") as f:
     #       for bloque in iter(lambda: f.read(4096), b""):
     #           sha256.update(bloque)
-    pass  # Reemplaza esto
 
-    # TODO: Retornar sha256.hexdigest()
-    return None  # Reemplaza esto
+    # TODO 3: Retornar sha256.hexdigest()
+    #         Cuando lo completes, BORRA la línea siguiente.
+    raise NotImplementedError("calcular_hash(): faltan los TODO 1 a 3")
 
 
 def comparar_hashes(hash1, hash2):
@@ -123,8 +129,13 @@ def main():
             sys.exit(1)
 
     # Calcular hashes
-    hash1 = calcular_hash(archivo1)
-    hash2 = calcular_hash(archivo2)
+    try:
+        hash1 = calcular_hash(archivo1)
+        hash2 = calcular_hash(archivo2)
+    except NotImplementedError as e:
+        print(f"❌ Pendiente: {e}")
+        print("   Completa los TODO y borra la línea `raise`.")
+        sys.exit(1)
 
     if hash1 is None or hash2 is None:
         print("❌ Error: calcular_hash() retornó None.")
