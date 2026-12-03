@@ -1,15 +1,32 @@
 """
-ejemplo_aes.py — Ejemplo RESUELTO de cifrado AES-256
-=====================================================
+ejemplo_aes.py — Ejemplo RESUELTO de cifrado AES-256-CBC
+========================================================
 Este archivo es de REFERENCIA. Consulta este código si necesitas
 ayuda para completar los TODO en encriptador.py.
 
 ⚠️ No copies y pegues: entiende cada línea antes de implementarla.
+
+La segunda parte muestra una limitación importante de CBC: no detecta
+modificaciones del texto cifrado. Para eso existe el cifrado autenticado
+(AES-GCM), que se muestra en ejemplo_aes_gcm.py.
 """
 
 from Crypto.Cipher import AES
 from Crypto.Random import get_random_bytes
 from Crypto.Util.Padding import pad, unpad
+
+
+def cifrar_cbc(key, mensaje):
+    """Cifra un str con AES-CBC. Retorna (iv, ciphertext)."""
+    cipher = AES.new(key, AES.MODE_CBC)
+    ciphertext = cipher.encrypt(pad(mensaje.encode("utf-8"), AES.block_size))
+    return cipher.iv, ciphertext
+
+
+def descifrar_cbc(key, iv, ciphertext):
+    """Descifra con AES-CBC y retorna el str original."""
+    cipher = AES.new(key, AES.MODE_CBC, iv=iv)
+    return unpad(cipher.decrypt(ciphertext), AES.block_size).decode("utf-8")
 
 
 def demo_cifrado_aes():
@@ -34,18 +51,18 @@ def demo_cifrado_aes():
     cipher_enc = AES.new(key, AES.MODE_CBC)
     iv = cipher_enc.iv
     padded = pad(plaintext_bytes, AES.block_size)
-    cyphertext = cipher_enc.encrypt(padded)
+    ciphertext = cipher_enc.encrypt(padded)
 
-    print(f"\n3. Cifrado:")
+    print("\n3. Cifrado:")
     print(f"   IV:              {iv.hex()}")
     print(f"   IV tamaño:       {len(iv)} bytes")
     print(f"   Padding:         {len(plaintext_bytes)} → {len(padded)} bytes")
-    print(f"   Cyphertext:      {cyphertext.hex()}")
-    print(f"   Cyphertext tam:  {len(cyphertext)} bytes")
+    print(f"   Texto cifrado:   {ciphertext.hex()}")
+    print(f"   Tamaño cifrado:  {len(ciphertext)} bytes")
 
     # ── 4. Descifrar ──
     cipher_dec = AES.new(key, AES.MODE_CBC, iv=iv)
-    padded_dec = cipher_dec.decrypt(cyphertext)
+    padded_dec = cipher_dec.decrypt(ciphertext)
     plaintext_dec = unpad(padded_dec, AES.block_size)
     mensaje_dec = plaintext_dec.decode("utf-8")
 
@@ -53,31 +70,43 @@ def demo_cifrado_aes():
 
     # ── 5. Verificar ──
     assert mensaje == mensaje_dec, "ERROR: Los mensajes no coinciden!"
-    print(f"\n5. Verificación:    ✅ El mensaje descifrado es idéntico al original.")
+    print("\n5. Verificación:    ✅ El mensaje descifrado es idéntico al original.")
 
-    # ── 6. Demostrar efecto avalancha ──
+    return mensaje_dec
+
+
+def demo_maleabilidad_cbc():
+    """
+    CBC no protege la INTEGRIDAD: un atacante que conoce el formato del
+    mensaje puede modificar el texto cifrado (o el IV) para cambiar el
+    texto descifrado a su gusto, sin conocer la llave y sin que el
+    receptor lo note.
+
+    En CBC, el primer bloque descifrado es  D_k(C1) XOR IV.  Si el atacante
+    hace XOR del IV con (texto_conocido XOR texto_deseado), el receptor
+    obtiene texto_deseado en el primer bloque.
+    """
     print(f"\n{'=' * 60}")
-    print("  DEMO: Efecto avalancha (cambiar 1 byte cambia todo)")
+    print("  DEMO: CBC no detecta modificaciones (maleabilidad)")
     print("=" * 60)
 
-    # Modificar un solo byte del cyphertext
-    cyphertext_mod = bytearray(cyphertext)
-    cyphertext_mod[0] ^= 0x01  # Cambiar solo 1 bit del primer byte
-    cyphertext_mod = bytes(cyphertext_mod)
+    key = get_random_bytes(32)
+    original = "PAGAR 0010 a Ana"  # exactamente 16 bytes = 1 bloque
+    iv, ciphertext = cifrar_cbc(key, original)
 
-    print(f"\n   Original:  {cyphertext.hex()[:40]}...")
-    print(f"   Modificado:{cyphertext_mod.hex()[:40]}...")
+    # El atacante NO conoce la llave; solo modifica el IV que viaja en claro.
+    deseado = "PAGAR 9990 a Ana"
+    delta = bytes(a ^ b for a, b in zip(original.encode(), deseado.encode()))
+    iv_alterado = bytes(a ^ b for a, b in zip(iv, delta))
 
-    try:
-        cipher_dec2 = AES.new(key, AES.MODE_CBC, iv=iv)
-        resultado = cipher_dec2.decrypt(cyphertext_mod)
-        resultado = unpad(resultado, AES.block_size)
-        print(f"   Resultado: '{resultado.decode('utf-8', errors='replace')}'")
-        print(f"   ⚠️ El descifrado produjo basura — la integridad está comprometida.")
-    except ValueError as e:
-        print(f"   ❌ Error de padding: {e}")
-        print(f"   El descifrado falló porque el cyphertext fue alterado.")
+    resultado = descifrar_cbc(key, iv_alterado, ciphertext)
+    print(f"\n   Mensaje enviado:     '{original}'")
+    print(f"   Mensaje recibido:    '{resultado}'")
+    print("   ⚠️ El descifrado 'funcionó' y nadie se enteró del cambio.")
+    print("   → Por eso se recomienda cifrado autenticado (AES-GCM).")
+    return resultado
 
 
 if __name__ == "__main__":
     demo_cifrado_aes()
+    demo_maleabilidad_cbc()

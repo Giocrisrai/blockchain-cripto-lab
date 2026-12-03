@@ -5,6 +5,17 @@ Referencia para completar verificador_hash.py.
 """
 
 import hashlib
+import os
+import tempfile
+
+
+def calcular_hash_archivo(ruta):
+    """SHA-256 de un archivo, leyendo en bloques de 4096 bytes."""
+    sha256 = hashlib.sha256()
+    with open(ruta, "rb") as f:
+        for bloque in iter(lambda: f.read(4096), b""):
+            sha256.update(bloque)
+    return sha256.hexdigest()
 
 
 def demo_hash():
@@ -28,27 +39,23 @@ def demo_hash():
     print(f"   ¿Iguales? {'Sí' if hash1 == hash2 else 'No — completamente diferente!'}")
 
     # ── 3. Hash de un archivo ──
-    print(f"\n3. Hash de archivo (lectura por bloques):")
+    print("\n3. Hash de archivo (lectura por bloques):")
 
-    def calcular_hash_archivo(ruta):
-        sha256 = hashlib.sha256()
-        with open(ruta, "rb") as f:
-            for bloque in iter(lambda: f.read(4096), b""):
-                sha256.update(bloque)
-        return sha256.hexdigest()
+    # Archivos de prueba en un directorio temporal (se borra al terminar)
+    with tempfile.TemporaryDirectory() as carpeta:
+        contenidos = {
+            "a.txt": "Contenido idéntico",
+            "b.txt": "Contenido idéntico",
+            "c.txt": "Contenido diferente",
+        }
+        hashes = {}
+        for nombre, texto in contenidos.items():
+            ruta = os.path.join(carpeta, nombre)
+            with open(ruta, "w", encoding="utf-8") as f:
+                f.write(texto)
+            hashes[nombre] = calcular_hash_archivo(ruta)
 
-    # Crear archivos de prueba
-    with open("/tmp/test_hash_a.txt", "w") as f:
-        f.write("Contenido idéntico")
-    with open("/tmp/test_hash_b.txt", "w") as f:
-        f.write("Contenido idéntico")
-    with open("/tmp/test_hash_c.txt", "w") as f:
-        f.write("Contenido diferente")
-
-    hash_a = calcular_hash_archivo("/tmp/test_hash_a.txt")
-    hash_b = calcular_hash_archivo("/tmp/test_hash_b.txt")
-    hash_c = calcular_hash_archivo("/tmp/test_hash_c.txt")
-
+    hash_a, hash_b, hash_c = hashes["a.txt"], hashes["b.txt"], hashes["c.txt"]
     print(f"   Archivo A: {hash_a}")
     print(f"   Archivo B: {hash_b} (mismo contenido que A)")
     print(f"   Archivo C: {hash_c} (contenido diferente)")
@@ -59,12 +66,16 @@ def demo_hash():
     print(f"\n{'=' * 60}")
     print("  Propiedades de SHA-256:")
     print("=" * 60)
-    print("  • Determinista:    El mismo input siempre produce el mismo hash.")
-    print("  • Efecto avalancha:Un cambio mínimo cambia todo el hash.")
-    print("  • Unidireccional:  No se puede obtener el mensaje desde el hash.")
-    print("  • Resistente a colisiones: Dos inputs distintos → hashes distintos.")
-    print("  • Tamaño fijo:    Siempre 256 bits (64 caracteres hex).")
+    print("  • Determinista:      El mismo input siempre produce el mismo hash.")
+    print("  • Efecto avalancha:  Cambiar 1 bit del input cambia ~50% de los bits del hash.")
+    print("  • Resistencia a preimagen: dado un hash, es inviable encontrar un input que lo")
+    print("                       produzca (no se puede 'deshacer' el hash).")
+    print("  • Resistencia a colisiones: las colisiones EXISTEN (hay infinitos inputs y")
+    print("                       2^256 salidas), pero encontrar una es inviable en la práctica.")
+    print("  • Tamaño fijo:       Siempre 256 bits (64 caracteres hex).")
     print()
+
+    return hash_a, hash_b, hash_c
 
 
 if __name__ == "__main__":
