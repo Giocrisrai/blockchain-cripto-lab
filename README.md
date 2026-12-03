@@ -1,131 +1,118 @@
-# Blockchain Cripto Lab - BCY0010
+# Blockchain Cripto Lab · BCY0010
 
-> **English summary.** Cryptography lab for the Blockchain Fundamentals course (BCY0010) at Duoc UC. The rest of this document is in Spanish.
+> **English summary.** Hands-on cryptography lab for the *Blockchain Fundamentals* course
+> (BCY0010) at Duoc UC, School of Informatics and Telecommunications. Activity 1.1 builds an
+> AES-256 file encryptor and a SHA-256 integrity checker; five follow-up labs cover hash
+> properties and the avalanche effect, Merkle trees and inclusion proofs, Ed25519 digital
+> signatures and addresses, a minimal proof-of-work blockchain, and signed transactions. Each
+> lab has a solved example, an exercise with `TODO`s, automated tests (pending exercises show
+> up as *skipped*, wrong ones *fail*), and a notebook that runs in Google Colab. Python 3.10+,
+> PyCryptodome only. Course material is licensed CC BY-NC-SA 4.0; code is MIT. The rest of
+> this document is in Spanish.
 
-**Repositorio de laboratorio para la Actividad 1.1: Encriptador simple**
+[![CI](https://github.com/Giocrisrai/blockchain-cripto-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/blockchain-cripto-lab/actions/workflows/ci.yml)
 
 | Campo | Detalle |
 |-------|---------|
 | Asignatura | **BCY0010 - Fundamentos de Blockchain** |
-| Experiencia | EA1 - Herramientas criptograficas y sistemas distribuidos |
-| Indicadores | IL1.1 (fundamentos historicos) - IL1.2 (criptografia aplicada) |
-| Duracion | 3 horas pedagogicas (Semana 1) |
-| Escuela | Informatica y Telecomunicaciones - Duoc UC |
+| Experiencia | EA1 - Herramientas criptográficas y sistemas distribuidos |
+| Indicadores (Actividad 1.1) | IL1.1 (fundamentos históricos) - IL1.2 (criptografía aplicada) |
+| Duración (Actividad 1.1) | 3 horas pedagógicas (Semana 1) |
+| Escuela | Informática y Telecomunicaciones - Duoc UC |
+| Autor | Giocrisrai Godoy Bonillo |
 
 ---
 
-## Descripcion
+## Mapa de actividades
 
-Este repositorio contiene el codigo base (boilerplate) para construir un programa de cifrado simetrico en Python utilizando **PyCryptodome**. Los archivos principales tienen secciones marcadas con `# TODO:` que debes completar durante la sesion.
+| # | Actividad | Qué se aprende | Notebook | Ejercicio | Pruebas |
+|---|---|---|---|---|---|
+| 1.1 | **Encriptador simple** (evaluada) | Cifrado simétrico AES-256-CBC, IV, padding, SHA-256, AES vs DES | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/blockchain-cripto-lab/blob/main/notebooks/00_actividad_1_1.ipynb) | `encriptador.py`, `verificador_hash.py` | `tests/test_encriptador.py`, `tests/test_hash.py` |
+| L1 | Propiedades del hash | Determinismo, efecto avalancha, colisiones y paradoja del cumpleaños | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/blockchain-cripto-lab/blob/main/notebooks/01_hash_avalancha.ipynb) | `laboratorios/hash/ejercicio.py` | `tests/test_l1_hash.py` |
+| L2 | Árbol de Merkle | Raíz de Merkle, prueba de inclusión, nodos livianos | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/blockchain-cripto-lab/blob/main/notebooks/02_merkle.ipynb) | `laboratorios/merkle/ejercicio.py` | `tests/test_l2_merkle.py` |
+| L3 | Firmas digitales | Llaves pública/privada (Ed25519), firma y verificación, direcciones con código de control | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/blockchain-cripto-lab/blob/main/notebooks/03_firmas.ipynb) | `laboratorios/firmas/ejercicio.py` | `tests/test_l3_firmas.py` |
+| L4 | Cadena mínima | Enlace por hash, prueba de trabajo, validación y detección de manipulación | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/blockchain-cripto-lab/blob/main/notebooks/04_cadena_pow.ipynb) | `laboratorios/cadena/ejercicio.py` | `tests/test_l4_cadena.py` |
+| L5 | Transacciones (opcional) | Transacciones firmadas, nonce contra repetición, doble gasto | [![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/Giocrisrai/blockchain-cripto-lab/blob/main/notebooks/05_transacciones.ipynb) | `laboratorios/transacciones/ejercicio.py` | `tests/test_l5_transacciones.py` |
 
-Al completar esta actividad seras capaz de:
-
-- Generar llaves criptograficas seguras (AES-256).
-- Cifrar y descifrar archivos de texto plano.
-- Verificar la integridad de archivos mediante funciones hash (SHA-256).
-- Comparar algoritmos criptograficos (AES-256 vs DES).
-
----
-
-## Requisitos previos
-
-- **Python** 3.8 o superior
-- **pip** (gestor de paquetes de Python)
-- **Git** instalado
-- Editor: **Visual Studio Code** (recomendado) o **Google Colab**
+Los laboratorios L1 a L5 son material complementario y progresivo: cada uno usa lo anterior.
+Cada uno tiene un **ejemplo resuelto** (`ejemplo.py`), un **ejercicio** con `TODO`
+(`ejercicio.py`) y sus **pruebas**. La teoría de todos está en
+[`docs/CONCEPTOS.md`](docs/CONCEPTOS.md).
 
 ---
 
-## Instalacion
+## Cómo trabajar
 
-### Opcion A: Local (VS Code / Terminal)
+### Opción A: Google Colab (sin instalar nada)
+
+1. Haz clic en el botón **Abrir en Colab** de la actividad.
+2. Ejecuta la primera celda: clona este repositorio en Colab e instala las dependencias.
+3. Para completar un ejercicio, abre el panel **Archivos** (ícono de carpeta), entra a
+   `blockchain-cripto-lab/` y haz doble clic en el archivo: se abre un editor. Guarda con
+   Ctrl+S (Cmd+S en Mac).
+4. Los archivos de Colab **se borran al cerrar la sesión**. Descarga tus archivos (clic derecho
+   → Descargar) o súbelos a tu fork antes de salir.
+
+Si trabajas sobre tu fork, cambia `REPO_URL` en la primera celda por la URL de tu repositorio.
+
+### Opción B: en tu computador
+
+Requisitos: **Python 3.10 o superior**, **Git** y un editor (se recomienda **Visual Studio
+Code**).
 
 ```bash
-# 1. Clonar el repositorio
+# 1. Haz un fork en GitHub y clónalo
 git clone https://github.com/<tu-usuario>/blockchain-cripto-lab.git
 cd blockchain-cripto-lab
+```
 
-# 2. Crear entorno virtual (recomendado)
-python -m venv venv
+**Con [uv](https://docs.astral.sh/uv/) (recomendado):**
 
-# Windows:
-venv\Scripts\activate
+```bash
+uv sync                      # crea .venv e instala todo (incluye pytest y ruff)
+uv run python encriptador.py cifrar examples/mensaje_prueba.txt
+uv run pytest
+```
 
-# macOS / Linux:
-source venv/bin/activate
+**Con pip:**
 
-# 3. Instalar dependencias
+```bash
+python -m venv .venv
+# Windows:          .venv\Scripts\activate
+# macOS / Linux:    source .venv/bin/activate
 pip install -r requirements.txt
-
-# 4. Verificar instalacion
 python -c "from Crypto.Cipher import AES; print('PyCryptodome instalado correctamente')"
 ```
 
-### Opcion B: Google Colab
-
-Si prefieres trabajar en la nube sin instalar nada local:
-
-1. Sube los archivos del repositorio a tu Google Drive.
-2. Abre un notebook nuevo en [Google Colab](https://colab.research.google.com/).
-3. Ejecuta en la primera celda:
-
-```python
-!pip install pycryptodome
-```
-
-4. Monta tu Drive y navega a la carpeta:
-
-```python
-from google.colab import drive
-drive.mount('/content/drive')
-%cd /content/drive/MyDrive/blockchain-cripto-lab
-```
-
-5. Ejecuta los scripts con `!python encriptador.py cifrar examples/mensaje_prueba.txt`
+En los comandos de este documento, si usas uv antepón `uv run` (por ejemplo,
+`uv run python encriptador.py …`).
 
 ---
 
-## Estructura del proyecto
+## Actividad 1.1: Encriptador simple
 
-```
-blockchain-cripto-lab/
-├── README.md                    # Este archivo
-├── requirements.txt             # Dependencias (pycryptodome)
-├── .gitignore                   # Excluye llaves, archivos cifrados, __pycache__
-│
-├── encriptador.py               # Programa principal — COMPLETAR los TODO
-├── verificador_hash.py          # Verificacion SHA-256 — COMPLETAR los TODO
-├── comparador_algoritmos.py     # Comparacion AES vs DES — YA FUNCIONAL (trabajo autonomo)
-│
-├── examples/
-│   ├── ejemplo_aes.py           # Ejemplo resuelto de cifrado AES-256 (referencia)
-│   ├── ejemplo_hash.py          # Ejemplo resuelto de SHA-256 (referencia)
-│   └── mensaje_prueba.txt       # Archivo de texto para pruebas
-│
-├── tests/
-│   ├── test_encriptador.py      # Tests automaticos para el encriptador
-│   └── test_hash.py             # Tests para el verificador de hash
-│
-└── docs/
-    └── CONCEPTOS.md             # Referencia rapida: AES, DES, CBC, hash, padding
-```
+Construirás un programa de cifrado simétrico en Python con **PyCryptodome**. Los archivos
+principales tienen secciones `# TODO:` que debes completar durante la sesión.
 
----
+Al completar esta actividad serás capaz de:
 
-## Instrucciones paso a paso
+- Generar llaves criptográficas seguras (AES-256).
+- Cifrar y descifrar archivos de texto plano.
+- Verificar la integridad de archivos mediante funciones hash (SHA-256).
+- Comparar algoritmos criptográficos (AES-256 vs DES).
+
+**Cómo se marcan los TODO.** Cada función incompleta termina con una línea
+`raise NotImplementedError(...)`. Completa los `TODO` y **borra esa línea**. Mientras siga ahí,
+el programa te dirá qué falta y las pruebas mostrarán la función como `pendiente`.
 
 ### Parte 1: Completar `encriptador.py` (en clase)
 
-Este archivo tiene 4 funciones con secciones `# TODO:` que debes implementar:
-
-1. **`generar_llave()`** - Generar y cargar una llave AES-256.
-2. **`cifrar_archivo()`** - Cifrar un archivo de texto con AES-256-CBC.
-3. **`descifrar()`** - Descifrar un cyphertext.
-4. **`main()`** - Ya esta implementado, no necesitas modificarlo.
+1. **`generar_llave()`** - Generar y cargar una llave AES-256 (TODO 1 y 2).
+2. **`cifrar_archivo()`** - Cifrar un archivo de texto con AES-256-CBC (TODO 3 a 6).
+3. **`descifrar()`** - Descifrar un texto cifrado (TODO 7 a 10).
+4. **`main()`** - Ya está implementado, no necesitas modificarlo.
 
 Consulta `examples/ejemplo_aes.py` si necesitas ayuda.
-
-**Probar tu implementacion:**
 
 ```bash
 # Cifrar
@@ -137,11 +124,8 @@ python encriptador.py descifrar examples/mensaje_prueba.txt.enc
 
 ### Parte 2: Completar `verificador_hash.py` (en clase)
 
-Implementa la funcion `calcular_hash()` que calcula el SHA-256 de un archivo.
-
-Consulta `examples/ejemplo_hash.py` si necesitas ayuda.
-
-**Probar tu implementacion:**
+Implementa la función `calcular_hash()`, que calcula el SHA-256 de un archivo. Consulta
+`examples/ejemplo_hash.py` si necesitas ayuda.
 
 ```bash
 python verificador_hash.py examples/mensaje_prueba.txt examples/mensaje_prueba.txt.dec.txt
@@ -149,46 +133,35 @@ python verificador_hash.py examples/mensaje_prueba.txt examples/mensaje_prueba.t
 
 Si tu cifrado y descifrado funcionan correctamente, los hashes deben coincidir.
 
-### Parte 3: Ejecutar `comparador_algoritmos.py` (trabajo autonomo)
+### Parte 3: Ejecutar `comparador_algoritmos.py` (trabajo autónomo)
 
-Este script **ya esta funcional**. Ejecutalo, analiza la tabla comparativa que genera
-y responde las preguntas de observacion que aparecen en pantalla.
+Este script **ya está funcional**. Ejecútalo, analiza la tabla comparativa que genera y
+responde las preguntas de observación que aparecen en pantalla.
 
 ```bash
 python comparador_algoritmos.py examples/mensaje_prueba.txt
 ```
 
----
+### Lectura complementaria: cifrado autenticado
 
-## Validar tu trabajo con tests
+AES-CBC no detecta si alguien modificó el texto cifrado. `examples/ejemplo_aes.py` lo
+demuestra y `examples/ejemplo_aes_gcm.py` muestra la alternativa recomendada, **AES-GCM**.
+No es parte de la evaluación; ver [`docs/CONCEPTOS.md`](docs/CONCEPTOS.md).
 
-Ejecuta los tests automaticos para verificar que tu implementacion es correcta:
+### Entregables
 
-```bash
-# Ejecutar todos los tests
-python tests/test_encriptador.py
-python tests/test_hash.py
+Para la evaluación formativa debes entregar:
 
-# O con pytest (si lo tienes instalado)
-python -m pytest tests/ -v
-```
-
----
-
-## Entregables
-
-Para la evaluacion formativa debes entregar:
-
-1. **Enlace a tu repositorio GitHub** con el codigo completo (TODOs resueltos).
+1. **Enlace a tu repositorio GitHub** con el código completo (TODOs resueltos).
 2. **Captura de pantalla** del programa cifrando y descifrando exitosamente.
-3. **Verificacion de integridad**: captura mostrando que el hash original coincide con el hash del archivo descifrado.
-4. **Tabla comparativa AES-256 vs DES** generada por `comparador_algoritmos.py`, con tus observaciones respondidas.
+3. **Verificación de integridad**: captura mostrando que el hash original coincide con el hash
+   del archivo descifrado.
+4. **Tabla comparativa AES-256 vs DES** generada por `comparador_algoritmos.py`, con tus
+   observaciones respondidas.
 
----
+### Orden sugerido de trabajo
 
-## Orden sugerido de trabajo
-
-| Paso | Archivo | Que hacer |
+| Paso | Archivo | Qué hacer |
 |------|---------|-----------|
 | 1 | `examples/ejemplo_aes.py` | Leer y ejecutar para entender AES-256 |
 | 2 | `encriptador.py` | Completar los TODO |
@@ -196,28 +169,92 @@ Para la evaluacion formativa debes entregar:
 | 4 | `examples/ejemplo_hash.py` | Leer y ejecutar para entender SHA-256 |
 | 5 | `verificador_hash.py` | Completar los TODO |
 | 6 | Verificar integridad | `python verificador_hash.py examples/mensaje_prueba.txt examples/mensaje_prueba.txt.dec.txt` |
-| 7 | Ejecutar tests | `python tests/test_encriptador.py && python tests/test_hash.py` |
-| 8 | Comparador (autonomo) | `python comparador_algoritmos.py examples/mensaje_prueba.txt` |
+| 7 | Ejecutar pruebas | `python -m pytest tests/test_encriptador.py tests/test_hash.py` |
+| 8 | Comparador (autónomo) | `python comparador_algoritmos.py examples/mensaje_prueba.txt` |
 
 ---
 
-## Referencia rapida
+## Validar tu trabajo con pruebas
 
-Consulta `docs/CONCEPTOS.md` para una explicacion de:
-- Cifrado simetrico (AES-256, DES)
-- Modo CBC y Vector de Inicializacion (IV)
-- Funciones hash (SHA-256)
-- Padding (PKCS7)
+```bash
+python -m pytest                                  # todas las pruebas
+python -m pytest tests/test_encriptador.py        # solo una actividad
+```
+
+| Resultado | Significado |
+|---|---|
+| `PASSED` | La función hace lo que se pide. |
+| `SKIPPED` · `pendiente: completa …` | Todavía hay `TODO` sin completar en esa función. |
+| `FAILED` | La función está implementada, pero hace algo incorrecto: lee el mensaje. |
+
+Al final aparece un resumen con cada función pendiente y su archivo. Las pruebas trabajan en
+carpetas temporales: no tocan tu `secret.key` ni tus archivos `.enc`.
+
+El repositorio tiene integración continua (GitHub Actions): en tu fork, cada `push` ejecuta
+`ruff` (estilo), las pruebas y los notebooks.
 
 ---
 
-## Bibliografia
+## Estructura del proyecto
 
-- Arboledas Brihuega, D. (2017). *Criptografia sin secretos con Python*. RA-MA Editorial.
+```
+blockchain-cripto-lab/
+├── README.md
+├── LICENSE                      # CC BY-NC-SA 4.0 (material docente)
+├── LICENSE-CODE                 # MIT (código)
+├── pyproject.toml · uv.lock     # entorno con uv
+├── requirements.txt             # para pip / Colab
+│
+├── encriptador.py               # Act. 1.1 — COMPLETAR los TODO
+├── verificador_hash.py          # Act. 1.1 — COMPLETAR los TODO
+├── comparador_algoritmos.py     # Act. 1.1 — YA FUNCIONAL (trabajo autónomo)
+├── examples/
+│   ├── ejemplo_aes.py           # AES-256-CBC resuelto + maleabilidad de CBC
+│   ├── ejemplo_aes_gcm.py       # AES-256-GCM (cifrado autenticado)
+│   ├── ejemplo_hash.py          # SHA-256 resuelto
+│   └── mensaje_prueba.txt
+│
+├── laboratorios/
+│   ├── hash/                    # L1 · ejemplo.py (resuelto) + ejercicio.py (TODO)
+│   ├── merkle/                  # L2
+│   ├── firmas/                  # L3
+│   ├── cadena/                  # L4
+│   └── transacciones/           # L5 (opcional)
+│
+├── notebooks/                   # guías ejecutables en Colab (00 a 05)
+├── tests/                       # pruebas de cada actividad y del material resuelto
+├── docs/
+│   ├── CONCEPTOS.md             # teoría y fuentes
+│   └── NOTA_DOCENTE.md          # cómo validar las pruebas con soluciones de referencia
+└── .github/workflows/ci.yml     # ruff + pytest + notebooks
+```
+
+---
+
+## Bibliografía
+
+- Arboledas Brihuega, D. (2017). *Criptografía sin secretos con Python*. RA-MA Editorial.
+- Nakamoto, S. (2008). *Bitcoin: A Peer-to-Peer Electronic Cash System*. https://bitcoin.org/bitcoin.pdf
 - [PyCryptodome Documentation](https://pycryptodome.readthedocs.io/)
 - [Python hashlib](https://docs.python.org/3/library/hashlib.html)
 
+Las fuentes de cada concepto (estándares NIST, RFC y artículos) están en
+[`docs/CONCEPTOS.md`](docs/CONCEPTOS.md#fuentes).
+
 ---
 
-**Escuela de Informatica y Telecomunicaciones - Duoc UC**
-BCY0010 - Fundamentos de Blockchain - 2025
+## Licencia
+
+© Giocrisrai Godoy Bonillo.
+
+- **Material docente** (textos, guías, enunciados, documentación y las celdas de texto de los
+  notebooks): [Creative Commons Atribución-NoComercial-CompartirIgual 4.0 Internacional
+  (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.es). Texto legal en
+  [`LICENSE`](LICENSE).
+- **Código fuente** (archivos `.py` y celdas de código de los notebooks): licencia MIT, en
+  [`LICENSE-CODE`](LICENSE-CODE).
+
+---
+
+**Escuela de Informática y Telecomunicaciones - Duoc UC**
+BCY0010 - Fundamentos de Blockchain
