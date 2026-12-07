@@ -3,7 +3,7 @@ name = "blockchain-cripto-lab"
 version = "0.2.0"
 description = "Laboratorio de criptografía y blockchain para BCY0010 Fundamentos de Blockchain (Duoc UC)"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 authors = [{ name = "Giocrisrai Godoy Bonillo" }]
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-CODE"]
@@ -29,7 +29,7 @@ addopts = "-ra"
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
 extend-exclude = ["soluciones"]
 
 [tool.ruff.lint]

@@ -85,7 +85,7 @@ aparte, clonarlo con un token guardado como *secret* y ejecutar
 
 ## 3. CI en los forks y en los pull requests
 
-El flujo `.github/workflows/ci.yml` ejecuta `ruff check`, `pytest` (Python 3.10, 3.12 y
+El flujo `.github/workflows/ci.yml` ejecuta `ruff check`, `pytest` (Python 3.11, 3.12 y
 3.13) y los notebooks. En el fork de un estudiante:
 
 - Las funciones sin completar aparecen como `SKIPPED`: el CI queda en verde.

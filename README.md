@@ -6,7 +6,7 @@
 > properties and the avalanche effect, Merkle trees and inclusion proofs, Ed25519 digital
 > signatures and addresses, a minimal proof-of-work blockchain, and signed transactions. Each
 > lab has a solved example, an exercise with `TODO`s, automated tests (pending exercises show
-> up as *skipped*, wrong ones *fail*), and a notebook that runs in Google Colab. Python 3.10+,
+> up as *skipped*, wrong ones *fail*), and a notebook that runs in Google Colab. Python 3.11+,
 > PyCryptodome only. Course material is licensed CC BY-NC-SA 4.0; code is MIT. The rest of
 > this document is in Spanish.
 
@@ -57,7 +57,7 @@ Si trabajas sobre tu fork, cambia `REPO_URL` en la primera celda por la URL de t
 
 ### Opción B: en tu computador
 
-Requisitos: **Python 3.10 o superior**, **Git** y un editor (se recomienda **Visual Studio
+Requisitos: **Python 3.11 o superior**, **Git** y un editor (se recomienda **Visual Studio
 Code**).
 
 ```bash
