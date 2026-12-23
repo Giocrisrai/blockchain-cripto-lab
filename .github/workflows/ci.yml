@@ -46,3 +46,23 @@ jobs:
       - uses: astral-sh/setup-uv@d0cc045d04ccac9d8b7881df0226f9e82c39688e # v6
       - run: uv sync --locked
       - run: uv run pytest --nbmake notebooks
+
+  docker:
+    name: Imagen de Docker
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: echo "ID_USUARIO=$(id -u)" >> "$GITHUB_ENV"
+      - name: Construir y esperar a que JupyterLab responda
+        run: docker compose up --build --detach --wait --wait-timeout 180
+      - name: Sin token no se entra
+        run: test "$(curl -s -o /dev/null -w '%{http_code}' http://127.0.0.1:8888/api/contents)" = 403
+      - name: Sin privilegios de administrador
+        run: test "$(docker compose exec -T curso id -u)" != 0
+      - name: Pruebas dentro del contenedor
+        run: docker compose run --rm -T curso pytest
+      - if: always()
+        run: docker compose logs --no-color | sed -E 's/token=[0-9a-f]+/token=***/g'

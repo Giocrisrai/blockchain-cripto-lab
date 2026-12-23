@@ -1,0 +1,13 @@
+# docker compose up --build   → abre el enlace con token que aparece en la terminal
+services:
+  curso:
+    build: .
+    init: true
+    # Solo se puede entrar desde este computador, no desde la red.
+    ports: ["127.0.0.1:${PUERTO:-8888}:8888"]
+    # Tus cambios se guardan en esta misma carpeta.
+    volumes: [".:/curso"]
+    # En Linux, si tu usuario no es el 1000: ID_USUARIO=$(id -u) docker compose up
+    user: "${ID_USUARIO:-1000}"
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]

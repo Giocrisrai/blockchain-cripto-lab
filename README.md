@@ -84,6 +84,27 @@ pip install -r requirements.txt
 python -c "from Crypto.Cipher import AES; print('PyCryptodome instalado correctamente')"
 ```
 
+### Opción C: con Docker
+
+Solo necesitas [Docker Desktop](https://www.docker.com/products/docker-desktop/) (Windows, macOS
+o Linux) y esta carpeta en tu computador. No hay que instalar Python.
+
+```bash
+docker compose up --build
+```
+
+Abre en el navegador el enlace que empieza con `http://127.0.0.1:8888/lab?token=` que aparece en
+la terminal. Lo que guardes queda en tu carpeta. Para terminar, Ctrl+C. Para ejecutar las
+pruebas u otro comando del curso:
+
+```bash
+docker compose run --rm curso pytest
+```
+
+Si el puerto 8888 está ocupado, define `PUERTO=8889` antes del comando (en PowerShell,
+`$env:PUERTO=8889`) y cambia también el número en el enlace. JupyterLab solo acepta conexiones de tu computador y pide
+el token: no lo desactives.
+
 En los comandos de este documento, si usas uv antepón `uv run` (por ejemplo,
 `uv run python encriptador.py …`).
 

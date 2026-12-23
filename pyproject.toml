@@ -18,6 +18,8 @@ dev = [
     "nbmake>=1.5",
     "ipykernel>=6",
 ]
+# Solo para la imagen de Docker (Opción C del README).
+docker = ["jupyterlab>=4"]
 
 [tool.uv]
 package = false
