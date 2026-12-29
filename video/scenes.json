@@ -1,0 +1,78 @@
+{
+  "scenes": [
+    {
+      "kind": "title",
+      "seconds": 5,
+      "title": "How a blockchain notices tampering",
+      "lead": "Five hands-on labs in Python for the Blockchain Fundamentals course at Duoc UC."
+    },
+    {
+      "seconds": 10,
+      "title": "One idea builds on the next",
+      "flow": [
+        ["Hash", "A fingerprint for any data"],
+        ["Merkle tree", "One hash that covers many transactions"],
+        ["Signature", "Proof of who sent a message"],
+        ["Chain", "Blocks linked by their hashes"],
+        ["Transactions", "Signed payments, all together"]
+      ],
+      "caption": "Every value in this video is computed by the code in the repository."
+    },
+    {
+      "seconds": 13,
+      "title": "Change one letter, get a different hash",
+      "from": "avalanche",
+      "caption": "SHA-256 of each text. {changed} of 256 bits changed, shown in blue: about half, as expected."
+    },
+    {
+      "seconds": 15,
+      "title": "One hash covers every transaction",
+      "from": "merkle",
+      "caption": "In a Merkle tree, each hash combines the two below it. Changing one payment changes every hash up to the root."
+    },
+    {
+      "seconds": 13,
+      "title": "A signature belongs to one person and one message",
+      "from": "signature",
+      "caption": "Ed25519 digital signatures. Only Ana's private key can sign, and anyone can check with her public key."
+    },
+    {
+      "seconds": 15,
+      "title": "Each block points to the one before",
+      "from": "chain",
+      "caption": "Mallory edits block 1, so its hash changes. Block 2 still holds the old one, and the link breaks. The lab then adds proof of work, which makes rewriting the rest costly."
+    },
+    {
+      "seconds": 12,
+      "title": "Encryption alone does not stop changes",
+      "from": "cipher",
+      "caption": "Tampering needs no key in AES-CBC. That is why authenticated encryption, such as AES-GCM, is recommended."
+    },
+    {
+      "seconds": 13,
+      "title": "Tests tell students what is left",
+      "terminal": [
+        {
+          "cmd": "uv run pytest -q tests/test_l4_cadena.py",
+          "expect": "17 skipped"
+        }
+      ],
+      "caption": "Each lab has a solved example and an exercise. Pending functions are skipped, wrong ones fail. Here, mining and chain validation are still to do."
+    },
+    {
+      "seconds": 10,
+      "title": "Three ways to run it",
+      "rows": [
+        ["In the browser", "Open any of the six notebooks in Google Colab"],
+        ["With Docker", "docker compose up --build starts JupyterLab on your computer"],
+        ["With Python", "uv sync installs everything, uv run pytest checks your work"]
+      ]
+    },
+    {
+      "kind": "title",
+      "seconds": 6,
+      "title": "Try it yourself",
+      "lead": "github.com/Giocrisrai/blockchain-cripto-lab\nGiocrisrai Godoy, professor at Duoc UC and AI Engineer"
+    }
+  ]
+}

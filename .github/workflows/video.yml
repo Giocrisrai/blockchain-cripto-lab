@@ -1,0 +1,58 @@
+name: Video explicativo
+
+# Calcula las escenas con el código del curso y publica el video en GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths: ["video/**", "laboratorios/**/ejemplo.py", "examples/*.py", ".github/workflows/video.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  grabar:
+    if: github.repository == 'Giocrisrai/blockchain-cripto-lab'   # no se ejecuta en los forks de estudiantes
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CHROMIUM_PATH: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Herramientas
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -y -q --no-install-recommends ffmpeg fonts-inter fonts-jetbrains-mono
+          uv sync --locked
+          mkdir site
+      - name: Generar el video
+        run: |
+          set -o pipefail
+          uv run --with playwright==1.60.0 python video/render.py site/explainer.mp4 2>&1 | tee video.log ||
+            { echo "::error::$(tail -n 12 video.log | tr '\n' ' ')"; exit 1; }
+          ffmpeg -nostdin -v error -ss 40 -i site/explainer.mp4 -frames:v 1 -vf scale=1280:-1 site/explainer.jpg
+          cp video/index.html site/
+          ffprobe -v error -show_entries stream=width,height,duration -of csv=p=0 site/explainer.mp4
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: site
+
+  publicar:
+    needs: grabar
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.publicar.outputs.page_url }}
+    steps:
+      - id: publicar
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1

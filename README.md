@@ -9,6 +9,10 @@
 > up as *skipped*, wrong ones *fail*), and a notebook that runs in Google Colab. Python 3.11.5+,
 > PyCryptodome only. Course material is licensed CC BY-NC-SA 4.0; code is MIT. The rest of
 > this document is in Spanish.
+>
+> **[Watch the explainer video](https://giocrisrai.github.io/blockchain-cripto-lab/)** (under 2
+> minutes, in English, no sound): hashes, Merkle trees, signatures and a tampered chain, computed
+> with the code in this repository.
 
 [![CI](https://github.com/Giocrisrai/blockchain-cripto-lab/actions/workflows/ci.yml/badge.svg)](https://github.com/Giocrisrai/blockchain-cripto-lab/actions/workflows/ci.yml)
 
@@ -247,7 +251,8 @@ blockchain-cripto-lab/
 ├── docs/
 │   ├── CONCEPTOS.md             # teoría y fuentes
 │   └── NOTA_DOCENTE.md          # cómo validar las pruebas con soluciones de referencia
-└── .github/workflows/ci.yml     # ruff + pytest + notebooks
+├── video/                       # genera el video explicativo (en inglés)
+└── .github/workflows/           # ruff + pytest + notebooks · video
 ```
 
 ---
