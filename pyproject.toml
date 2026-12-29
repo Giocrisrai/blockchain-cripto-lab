@@ -3,7 +3,7 @@ name = "blockchain-cripto-lab"
 version = "0.2.0"
 description = "Laboratorio de criptografía y blockchain para BCY0010 Fundamentos de Blockchain (Duoc UC)"
 readme = "README.md"
-requires-python = ">=3.11"
+requires-python = ">=3.11.5"   # soupsieve corregido (GHSA-mmhr-3c5m-f64f) lo exige
 authors = [{ name = "Giocrisrai Godoy Bonillo" }]
 license = "MIT"
 license-files = ["LICENSE", "LICENSE-CODE"]
